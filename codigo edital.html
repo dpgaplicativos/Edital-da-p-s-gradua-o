@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador Interativo de Edital Stricto Sensu - UnB</title>
+    <style>
+        :root {
+            --primary-color: #003366;
+            --bg-color: #f4f6f9;
+            --panel-bg: #ffffff;
+            --danger-color: #d9534f;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Painel Lateral do Formulário */
+        #editor-panel {
+            width: 40%;
+            background-color: var(--panel-bg);
+            border-right: 2px solid #ccc;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        #editor-panel h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+            font-size: 1.2em;
+        }
+
+        #editor-panel h3 {
+            color: #002244;
+            font-size: 0.9em;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 3px;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 3px;
+            font-size: 0.78em;
+            color: #333;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 5px 7px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 0.8em;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            padding: 6px;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .checkbox-group label {
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .dynamic-item-card {
+            border: 1px solid #ddd;
+            background: #fafafa;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .dynamic-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.8em;
+            color: #003366;
+        }
+
+        /* Área de Visualização do Edital */
+        #preview-panel {
+            width: 60%;
+            padding: 25px;
+            overflow-y: auto;
+            background-color: #e9ecef;
+            display: flex;
+            justify-content: center;
+        }
+
+        .page {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+            box-sizing: border-box;
+            font-size: 9.5pt;
+            line-height: 1.4;
+            color: #000;
+            text-align: justify;
+        }
+
+        .editable-var {
+            color: #003366;
+            font-weight: bold;
+            background-color: #e8f0fe;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .doc-header {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .unb-logo {
+            max-width: 180px;
+            max-height: 80px;
+            height: auto;
+            margin-bottom: 12px;
+            object-fit: contain;
+        }
+
+        .unb-logo-placeholder {
+            display: inline-block;
+            width: 180px;
+            height: 60px;
+            line-height: 60px;
+            border: 2px dashed #999;
+            color: #666;
+            font-size: 0.8em;
+            margin-bottom: 12px;
+            background-color: #f8f9fa;
+        }
+
+        h3.section-title {
+            text-align: center;
+            margin-top: 18px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            text-transform: uppercase;
+            font-size: 9.5pt;
+        }
+
+        p {
+            margin-top: 6px;
+            margin-bottom: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 8.5pt;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 4px 6px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f0f0f0;
+            text-align: center;
+        }
+
+        .btn-print {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+
+        .btn-print:hover { background-color: #002244; }
+
+        .btn-add {
+            background-color: #28a745;
+            color: white;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .btn-add:hover { background-color: #218838; }
+
+        .btn-del {
+            background-color: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 6px;
+            cursor: pointer;
+            font-size: 0.75em;
+            font-weight: bold;
+        }
+
+        /* REGRAS CRÍTICAS DE IMPRESSÃO / SALVAR EM PDF */
+        @page {
+            size: A4 portrait;
+            margin: 15mm 15mm 15mm 15mm;
+        }
+
+        @media print {
+            body { background: white !important; display: block !important; height: auto !important; overflow: visible !important; }
+            #editor-panel, .btn-print, .btn-add, .btn-del, .unb-logo-placeholder { display: none !important; }
+            #preview-panel { width: 100% !important; padding: 0 !important; margin: 0 !important; background: none !important; display: block !important; overflow: visible !important; }
+            .page { width: 100% !important; min-height: auto !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; font-size: 9.5pt !important; text-align: justify !important; }
+            .editable-var { color: #000000 !important; background-color: transparent !important; font-weight: normal !important; padding: 0 !important; }
+            table { page-break-inside: avoid; }
+            h3.section-title { text-align: center !important; page-break-after: avoid; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="editor-panel">
+        <h2>Painel de Configuração do Edital</h2>
+        <button class="btn-print" onclick="salvarOuImprimirPDF()">📄 Salvar como PDF / Imprimir</button>
+
+        <form id="editalForm">
+            <h3>1. Logotipo e Dados Institucionais</h3>
+            <div class="form-group">
+                <label>Carregar Logotipo Oficial (PNG, JPG, SVG):</label>
+                <input type="file" id="input_logo_file" accept="image/*" onchange="uploadLogo(event)">
+            </div>
+            <div class="form-group">
+                <label>Modalidade / Nível do Curso:</label>
+                <select id="input_nivel_curso" onchange="updateEdital()">
+                    <option value="Mestrado Acadêmico">Mestrado Acadêmico</option>
+                    <option value="Mestrado Profissional">Mestrado Profissional</option>
+                    <option value="Doutorado Acadêmico">Doutorado Acadêmico</option>
+                    <option value="Doutorado Profissional">Doutorado Profissional</option>
+                    <option value="Mestrado e Doutorado" selected>Mestrado e Doutorado</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Instituto / Faculdade / Centro:</label>
+                <input type="text" id="input_instituto" value="Instituto de Ciências Exatas" oninput="updateEdital()">
+            </div>
+            <div class="form-group">
+                <label>Nome da Área / Curso (ex: Matemática):</label>
+                <input type="text" id="input_ppg" value="Matemática" oninput="updateEdital()">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Nº do Edital:</label>
+                    <input type="text" id="input_num_edital" value="01/2026" oninput="updateEdital()">
+                </div>
+                <div class="form-group">
+                    <label>Período Letivo:</label>
+                    <input type="text" id="input_periodo_letivo" value="PRIMEIRO PERÍODO LETIVO DE 2026" oninput="updateEdital()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Denominação da Comissão:</label>
+                <select id="input_tipo_comissao" onchange="updateEdital()">
+                    <option value="Comissão de Seleção">Comissão de Seleção</option>
+                    <option value="Comissão Examinadora">Comissão Examinadora</option>
+                    <option value="Comissão de Seleção/ Examinadora" selected>Comissão de Seleção/ Examinadora</option>
+                </select>
+            </div>
+
+            <h3>2. Estrutura de Pesquisa, Atendimento e Contatos</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Área de Concentração (Item 2.8):</label>
+                    <input type="text" id="input_area_concentracao" value="Matemática Puramente Aplicada" oninput="updateEdital()">
+                </div>
+                <div class="form-group">
+                    <label>Nº de Linhas de Pesquisa (extenso):</label>
+                    <input type="text" id="input_qtd_linhas_extenso" value="3 (três)" oninput="updateEdital()">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Data Reunião Colegiado:</label>
+                    <input type="text" id="input_data_colegiado" value="15/01/2026" oninput="updateEdital()">
+                </div>
+                <div class="form-group">
+                    <label>Endereço do Site do PPG:</label>
+                    <input type="text" id="input_site_ppg" value="www.ppgmat.unb.br" oninput="updateEdital()">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>E-mail Oficial do PPG:</label>
+                    <input type="text" id="input_email_ppg" value="ppgmat@unb.br" oninput="updateEdital()">
+                </div>
+                <div class="form-group">
+                    <label>Telefone do PPG:</label>
+                    <input type="text" id="input_tel_ppg" value="(61) 3107-0000" oninput="updateEdital()">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Item Cronograma (Recurso):</label>
+                    <input type="text" id="input_ref_item_recurso" value="item 7" oninput="updateEdital()">
+                </div>
+                <div class="form-group">
+                    <label>Prazo Recursos (Nº por extenso):</label>
+                    <input type="text" id="input_prazo_recurso_extenso" value="2 (dois)" oninput="updateEdital()">
+                </div>
+            </div>
+
+            <h3>3. Distribuição de Vagas e Categorias</h3>
+            <div class="checkbox-group">
+                <input type="checkbox" id="check_vagas_m" checked onchange="updateEdital()">
+                <label for="check_vagas_m">Exibir Vagas de Mestrado</label>
+            </div>
+            <div class="form-row" id="group_vagas_m">
+                <div class="form-group"><label>Mestrado Total de Vagas:</label><input type="text" id="input_vagas_m" value="10" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Mestrado Cota Negros(as):</label><input type="text" id="input_negros_m" value="2" oninput="updateEdital()"></div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="check_vagas_d" checked onchange="updateEdital()">
+                <label for="check_vagas_d">Exibir Vagas de Doutorado</label>
+            </div>
+            <div class="form-row" id="group_vagas_d">
+                <div class="form-group"><label>Doutorado Total de Vagas:</label><input type="text" id="input_vagas_d" value="5" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Doutorado Cota Negros(as):</label><input type="text" id="input_negros_d" value="1" oninput="updateEdital()"></div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="check_vagas_ext" checked onchange="updateEdital()">
+                <label for="check_vagas_ext">Exibir Vagas Residentes no Exterior</label>
+            </div>
+            <div class="form-row" id="group_vagas_ext">
+                <div class="form-group"><label>Vagas Mestrado Ext.:</label><input type="text" id="input_vagas_ext_m" value="2" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Vagas Doutorado Ext.:</label><input type="text" id="input_vagas_ext_d" value="1" oninput="updateEdital()"></div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group"><label>Vagas Indígenas:</label><input type="text" id="input_indigenas" value="1" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Vagas Quilombolas:</label><input type="text" id="input_quilombolas" value="1" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Vagas PcD:</label><input type="text" id="input_pcd" value="1" oninput="updateEdital()"></div>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="check_vagas_extra" checked onchange="updateEdital()">
+                <label for="check_vagas_extra">Exibir Categoria Extra de Vagas (ex: Trans)</label>
+            </div>
+            <div class="form-row" id="group_vagas_extra">
+                <div class="form-group"><label>Nome da Categoria Extra:</label><input type="text" id="input_extra_nome" value="Pessoas Trans" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Nº de Vagas Extra:</label><input type="text" id="input_extra_vagas" value="1" oninput="updateEdital()"></div>
+            </div>
+
+            <h3>4. Inscrição, Taxas e Documentos</h3>
+            <div class="form-row">
+                <div class="form-group"><label>Valor da Taxa (R$):</label><input type="text" id="input_taxa_valor" value="100,00" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Valor por Extenso:</label><input type="text" id="input_taxa_extenso" value="cem reais" oninput="updateEdital()"></div>
+            </div>
+
+            <h3>5. Gerenciador de Etapas de Seleção (Adicionar / Excluir)</h3>
+            <div id="etapas-inputs"></div>
+            <button type="button" class="btn-add" onclick="addEtapa()">+ Adicionar Nova Etapa</button>
+
+            <h3>6. Pesos e Média Final</h3>
+            <div class="form-group">
+                <label>Nota Mínima Final para Aprovação:</label>
+                <input type="text" id="input_nota_minima" value="70,0" oninput="updateEdital()">
+            </div>
+            <div class="form-group">
+                <label>Critérios de Desempate:</label>
+                <textarea id="input_desempate" rows="3" oninput="updateEdital()">1º - Opção pela política de ações afirmativas; 2º - Maior nota na Prova Escrita; 3º - Maior nota na Avaliação do Projeto de Pesquisa; 4º - Idade mais elevada.</textarea>
+            </div>
+
+            <h3>7. Cronograma (Adicionar / Excluir)</h3>
+            <div id="cronograma-inputs"></div>
+            <button type="button" class="btn-add" onclick="addCronogramaRow()">+ Adicionar Nova Linha no Cronograma</button>
+
+            <div class="form-group">
+                <label>Observação após o Cronograma:</label>
+                <textarea id="input_obs_cronograma" rows="2" oninput="updateEdital()">Nota: As datas assinaladas como "data provável" poderão sofrer alterações mediante comunicado oficial divulgado na página do PPG.</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Regra de Remanejamento de Vagas (Item 9.4):</label>
+                <textarea id="input_texto_remanejamento" rows="3" oninput="updateEdital()">A critério da <span class="var-comissao">Comissão de Seleção/ Examinadora</span> poderá haver remanejamento de vagas de uma linha de pesquisa para outra, de uma área de concentração para outra, ou do curso de Mestrado para o de Doutorado, conforme o caso, desde que existam candidatos(as) aprovados(as) nos termos do presente edital. Caso haja vagas específicas para candidatos(as) residentes no exterior não preenchidas, elas poderão ser ocupadas por candidatos(as) residentes no país, respeitada a ordem de classificação.</textarea>
+            </div>
+
+            <h3>8. Emissão</h3>
+            <div class="form-row">
+                <div class="form-group"><label>Data Emissão:</label><input type="text" id="input_data_emissao" value="20 de Janeiro de 2026" oninput="updateEdital()"></div>
+                <div class="form-group"><label>Nome Coordenador(a):</label><input type="text" id="input_coordenador" value="Prof. Dr. João da Silva" oninput="updateEdital()"></div>
+            </div>
+        </form>
+    </div>
+
+    <div id="preview-panel">
+        <div class="page">
+            
+            <div class="doc-header">
+                <div id="logo-container">
+                    <div class="unb-logo-placeholder">[ Insira a Logo no Painel ]</div>
+                </div>
+
+                UNIVERSIDADE DE BRASÍLIA<br>
+                <span class="editable-var" id="var_instituto">Instituto de Ciências Exatas</span><br>
+                <span id="var_header_ppg_completo" class="editable-var">Programa de Pós-Graduação em Matemática</span><br><br>
+                EDITAL N.º <span class="editable-var" id="var_num_edital">01/2026</span><br><br>
+                SELEÇÃO DE CANDIDATOS(AS) ÀS VAGAS DO <span id="var_header_ppg_titulo" class="editable-var">PROGRAMA DE PÓS-GRADUAÇÃO DO MESTRADO E DOUTORADO EM MATEMÁTICA</span> PARA O <span class="editable-var" id="var_periodo_letivo">PRIMEIRO PERÍODO LETIVO DE 2026</span>
+            </div>
+
+            <h3 class="section-title">1. PREÂMBULO</h3>
+            <p>1.1 O/a Coordenador(a) do <span class="editable-var" id="var_ppg_p1">Programa de Pós-Graduação em Matemática</span>, no uso de suas atribuições legais, torna público e estabelece as normas do processo seletivo para o preenchimento das vagas para o curso de <span class="editable-var" id="var_nivel_p1">Mestrado e Doutorado</span>, em conformidade com as exigências do Regulamento deste programa e das Resoluções CEPE/UnB nº 80/2021, nº 044/2020, nº 0096/2025, nº 0141/2025 e Resoluções CPP/UnB nº 05/2020 e nº 06/2020.</p>
+            <p>1.2 O edital foi aprovado pelo Colegiado do Programa em reunião realizada em <span class="editable-var" id="var_data_colegiado">15/01/2026</span> e pela Câmara de Pesquisa e Pós-Graduação da Universidade de Brasília.</p>
+            <p>1.3 O Processo de Seleção será realizado por meio de sistemas de vagas: Ampla Concorrência, Ações Afirmativas para Negros(as), Indígenas, Quilombolas, Pessoas Trans e Reserva de Vagas para Pessoas com Deficiência.</p>
+            <p>1.4 Informações sobre o Programa podem ser obtidas no site <span class="editable-var" id="var_site_ppg">www.ppgmat.unb.br</span>, pelo e-mail <span class="editable-var" id="var_email_ppg">ppgmat@unb.br</span> ou telefone <span class="editable-var" id="var_tel_ppg">(61) 3107-0000</span>.</p>
+
+            <h3 class="section-title">2. DO NÚMERO DE VAGAS</h3>
+            <p>2.1 Número de vagas para candidatos(as) residentes no país:</p>
+            <div id="container-vagas-dinamicas"></div>
+
+            <p>2.5 Serão ofertadas <span class="editable-var" id="var_indigenas">1</span> vaga(s) para candidatos(as) autodeclarados(as) indígenas.</p>
+            <p>2.6 Serão ofertadas <span class="editable-var" id="var_quilombolas">1</span> vaga(s) para candidatos(as) autodeclarados(as) quilombolas.</p>
+            <p>2.7 Serão ofertadas <span class="editable-var" id="var_pcd">1</span> vaga(s) para candidatos(as) com deficiência.</p>
+            
+            <p>2.8 O <span class="editable-var" id="var_ppg_p28">Programa de Pós-Graduação em Matemática</span> organiza-se em uma área de concentração intitulada <span class="editable-var" id="var_area_concentracao">Matemática Puramente Aplicada</span> e <span class="editable-var" id="var_qtd_linhas_extenso">3 (três)</span> linhas de pesquisa, a partir das quais são explicitadas as vagas oferecidas, conforme os Anexos I e II deste Edital.</p>
+
+            <p id="view_group_vagas_extra">2.8.1 Vagas suplementares/destinadas a <span class="editable-var" id="var_extra_nome">Pessoas Trans</span>: <span class="editable-var" id="var_extra_vagas">1</span> vaga(s).</p>
+
+            <div id="view_group_vagas_ext">
+                <p>2.9 Vagas específicas para candidatos com residência permanente no exterior:</p>
+                <p id="view_ext_m">&nbsp;&nbsp;&nbsp;&nbsp;2.9.1 Mestrado/Mestrado Profissional: <span class="editable-var" id="var_vagas_ext_m">2</span> vagas</p>
+                <p id="view_ext_d">&nbsp;&nbsp;&nbsp;&nbsp;2.9.2 Doutorado/Doutorado Profissional: <span class="editable-var" id="var_vagas_ext_d">1</span> vagas</p>
+            </div>
+
+            <p>2.10 No momento da inscrição, o(a) candidato(a) deverá optar pela linha de pesquisa de seu interesse.</p>
+
+            <p><strong>2.12 DAS VAGAS RESERVADAS PARA A POLÍTICA DE AÇÕES AFIRMATIVAS</strong></p>
+            <p>2.12.1 A partir da Resolução CEPE nº 0044/2020, Resolução CEPE nº 0141/2025 e Resolução CPP nº 0005/2020, o Processo Seletivo prevê reserva de vagas para candidatos(as) negros(as), indígenas, quilombolas, pessoas trans e pessoas com deficiência.</p>
+
+            <h3 class="section-title">3. DA INSCRIÇÃO NO PROCESSO SELETIVO</h3>
+            <p>3.1 As inscrições para o processo seletivo de candidatas(os) ao curso de <span class="editable-var" id="var_nivel_p3">Mestrado e Doutorado</span> do <span class="editable-var" id="var_ppg_p3">Programa de Pós-Graduação em Matemática</span> deverão ser efetuadas dentro do período previsto no <span class="editable-var" id="var_ref_item_cron_31">item 7</span> deste edital, pela internet, através da plataforma disponível em <a href="https://sigaa.unb.br/sigaa/public" target="_blank">https://sigaa.unb.br/sigaa/public</a> (Stricto Sensu -> Processos Seletivos).</p>
+            <p>3.6 No ato da inscrição, deverão ser anexados os seguintes documentos digitais:</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;3.6.1 Formato em PDF da Carteira de Identidade e CPF;</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;3.6.2 Cópia do Diploma de Graduação/Mestrado ou declaração formal de provável formando;</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;3.6.3 Histórico Escolar completo do curso de nível superior;</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;3.6.4 Curriculum Vitae impresso ou Lattes cadastrado na plataforma CNPq acompanhado dos comprovantes;</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;3.6.5 Comprovante de recolhimento da taxa de inscrição no valor de R$ <span class="editable-var" id="var_taxa_valor">100,00</span> (<span class="editable-var" id="var_taxa_extenso">cem reais</span>);</p>
+            <p>&nbsp;&nbsp;&nbsp;&nbsp;3.6.6 Anexos específicos preenchidos para concorrentes das políticas de ações afirmativas (Autodeclaração/Declarações de Pertencimento).</p>
+
+            <h3 class="section-title">4. DAS ETAPAS DO PROCESSO DE SELEÇÃO</h3>
+            <p>4.1 As etapas de seleção serão realizadas nas datas, locais e horários previstos no <span class="editable-var" id="var_ref_item_cron_41">item 7</span> deste edital.</p>
+            <p>4.2 O processo de seleção será composto pelas seguintes etapas organizadas:</p>
+            
+            <div id="container-etapas-dinamicas"></div>
+
+            <h3 class="section-title">5. DA FORMA DE AVALIAÇÃO</h3>
+            <p>5.1 A cada uma das avaliações das etapas será atribuída uma pontuação na escala de zero (0) a cem (100) pontos atribuída pela <span class="editable-var var-comissao">Comissão de Seleção/ Examinadora</span>.</p>
+            <p>5.2 Cada etapa terá caráter eliminatório e/ou classificatório conforme discriminado nos critérios detalhados da seção 4.</p>
+
+            <h3 class="section-title">6. DA CLASSIFICAÇÃO FINAL</h3>
+            <p>6.1 A nota final de cada candidato(a) será calculada por meio de média aritmética ou ponderada obtida nas etapas presenciais/remotas pela <span class="editable-var var-comissao">Comissão de Seleção/ Examinadora</span>.</p>
+            <p>6.2 Serão considerados aprovados(as) no certame os(as) candidatos(as) que alcançarem a nota média final mínima fixada em <span class="editable-var" id="var_nota_minima">70,0</span> pontos.</p>
+            <p>6.3 Na ocorrência de igualdade na nota final entre candidatos, serão seguidos os seguintes critérios de desempate:</p>
+            <p style="padding-left: 20px; font-weight: bold;"><span class="editable-var" id="var_desempate">1º - Opção pela política de ações afirmativas; 2º - Maior nota na Prova Escrita; 3º - Maior nota na Avaliação do Projeto de Pesquisa; 4º - Idade mais elevada.</span></p>
+
+            <h3 class="section-title">7. DO CRONOGRAMA</h3>
+            <p>As etapas e datas do processo seletivo estão dispostas na tabela abaixo:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATA / PERÍODO</th>
+                        <th>ETAPA / EVENTO</th>
+                        <th>HORÁRIO / LOCAL</th>
+                    </tr>
+                </thead>
+                <tbody id="cronograma-table-body"></tbody>
+            </table>
+            <p>7.2 A divulgação dos resultados preliminares e finais de todas as fases será disponibilizada no endereço eletrônico oficial do programa: <span class="editable-var" id="var_site_ppg_cron">www.ppgmat.unb.br</span>.</p>
+            <p id="var_obs_cronograma" style="font-style: italic; font-size: 8.5pt; margin-top: 5px;">Nota: As datas assinaladas como "data provável" poderão sofrer alterações mediante comunicado oficial divulgado na página do PPG.</p>
+
+            <h3 class="section-title">8. DOS RECURSOS</h3>
+            <p>8.1 Admite-se a interposição de recursos contra os resultados preliminares divulgados em qualquer etapa do certame, devendo o pedido ser apresentado em até <span class="editable-var" id="var_prazo_recurso_extenso">2 (dois)</span> dias úteis subsequentes ao da publicação, conforme o cronograma do <span class="editable-var" id="var_ref_item_recurso">item 7</span>.</p>
+            <p>8.1.1 O recurso deve ser devidamente fundamentado e instruído com razões explícitas, dirigido à <span class="editable-var var-comissao">Comissão de Seleção/ Examinadora</span> e entregue via e-mail institucional oficial do PPG: <span class="editable-var" id="var_email_ppg_rec8">ppgmat@unb.br</span>.</p>
+
+            <h3 class="section-title">9. DAS DISPOSIÇÕES FINAIS</h3>
+            <p>9.1 A aprovação no processo seletivo assegura apenas a expectativa de direito à vaga, ficando a matrícula condicionada ao cumprimento de todas as exigências deste edital e à disponibilidade orçamentária para bolsas de estudo.</p>
+            <p>9.3 Os casos omissos ou duvidosos no decorrer do processo seletivo serão dirimidos pela <span class="editable-var var-comissao">Comissão de Seleção/ Examinadora</span> e, em grau superior de recurso, pelo Colegiado do PPG e Decanato de Pós-Graduação da UnB.</p>
+            <p>9.4 <span class="editable-var" id="var_texto_remanejamento">A critério da Comissão de Seleção/ Examinadora poderá haver remanejamento de vagas...</span></p>
+
+            <p style="margin-top: 25px;">Brasília, DF, <span class="editable-var" id="var_data_emissao">20 de Janeiro de 2026</span>.</p>
+            <br>
+            <p style="text-align: center;">__________________________________________________<br>
+            <span class="editable-var" id="var_coordenador">Prof. Dr. João da Silva</span><br>
+            Coordenador(a) do <span class="editable-var" id="var_ppg_footer">Programa de Pós-Graduação em Matemática</span><br>
+            <span class="editable-var" id="var_instituto_footer">Instituto de Ciências Exatas</span> - Universidade de Brasília</p>
+
+        </div>
+    </div>
+
+    <script>
+        // Array com as Etapas dinâmicas
+        let etapasData = [
+            { titulo: "Avaliação do Projeto de Pesquisa", desc: "Análise do projeto científico submetido pelo candidato, observando adequação temática, consistência metodológica, clareza dos objetivos e exequibilidade técnica." },
+            { titulo: "Prova Escrita de Conhecimentos Específicos", desc: "Prova presencial ou remota abordando tópicos do programa da área do conhecimento. Terá duração de 3 horas." },
+            { titulo: "Prova de Língua Estrangeira (Inglês)", desc: "Avaliação da capacidade de leitura e compreensão de texto técnico/científico em língua inglesa." },
+            { titulo: "Avaliação do Curriculum Vitae / Lattes", desc: "Análise e valoração dos títulos, produção bibliográfica, experiência acadêmica e de pesquisa conforme tabela de pontuação constante no anexo." },
+            { titulo: "Prova Oral e Arguição", desc: "Entrevista e arguição do candidato perante a comissão julgadora sobre sua trajetória prévia e sobre o projeto proposto." }
+        ];
+
+        // Array com o Cronograma dinâmico
+        let cronogramaData = [
+            { data: "01/02 a 20/02/2026", etapa: "Período de inscrições via sistema SIGAA/UnB", horario: "Até às 23h59" },
+            { data: "25/02/2026", etapa: "Divulgação da Homologação Preliminar das Inscrições", horario: "Até às 18h00" },
+            { data: "03/03 a 07/03/2026", etapa: "Avaliação dos Projetos de Pesquisa submetidos", horario: "Interno" },
+            { data: "15/03/2026", etapa: "Realização da Prova Escrita presencial", horario: "09h00 às 12h00" },
+            { data: "22/03/2026", etapa: "Realização da Prova de Língua Estrangeira", horario: "14h00 às 16h00" },
+            { data: "01/04 a 03/04/2026", etapa: "Arguição dos Candidatos (Prova Oral)", horario: "Escalonado" },
+            { data: "15/04/2026 (data provável)", etapa: "Divulgação do Resultado Final Preliminar", horario: "Até às 18h00" }
+        ];
+
+        function salvarOuImprimirPDF() {
+            updateEdital();
+            setTimeout(() => { window.print(); }, 100);
+        }
+
+        function uploadLogo(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logo-container').innerHTML = `<img src="${e.target.result}" class="unb-logo" alt="Logo">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        /* GERENCIADOR DE ETAPAS */
+        function renderEtapasInputs() {
+            const container = document.getElementById('etapas-inputs');
+            container.innerHTML = '';
+            etapasData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'dynamic-item-card';
+                card.innerHTML = `
+                    <div class="dynamic-item-header">
+                        <span>Etapa 4.2.${index + 1}</span>
+                        <button type="button" class="btn-del" onclick="removeEtapa(${index})">✕ Excluir</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" value="${item.titulo}" oninput="updateEtapaData(${index}, 'titulo', this.value)" placeholder="Nome da Etapa">
+                    </div>
+                    <div class="form-group">
+                        <textarea rows="2" oninput="updateEtapaData(${index}, 'desc', this.value)" placeholder="Descrição e regras">${item.desc}</textarea>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function addEtapa() {
+            etapasData.push({ titulo: "Nova Etapa de Seleção", desc: "Descrição detalhada do procedimento de avaliação." });
+            renderEtapasInputs();
+            updateEdital();
+        }
+
+        function removeEtapa(index) {
+            etapasData.splice(index, 1);
+            renderEtapasInputs();
+            updateEdital();
+        }
+
+        function updateEtapaData(index, field, value) {
+            etapasData[index][field] = value;
+            updateEdital();
+        }
+
+        /* GERENCIADOR DO CRONOGRAMA */
+        function renderCronogramaInputs() {
+            const container = document.getElementById('cronograma-inputs');
+            container.innerHTML = '';
+            cronogramaData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'dynamic-item-card';
+                card.innerHTML = `
+                    <div class="dynamic-item-header">
+                        <span>Linha ${index + 1}</span>
+                        <button type="button" class="btn-del" onclick="removeCronogramaRow(${index})">✕ Excluir</button>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" value="${item.etapa}" oninput="updateCronogramaData(${index}, 'etapa', this.value)" placeholder="Nome do Evento">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><input type="text" value="${item.data}" oninput="updateCronogramaData(${index}, 'data', this.value)" placeholder="Data/Período"></div>
+                        <div class="form-group"><input type="text" value="${item.horario}" oninput="updateCronogramaData(${index}, 'horario', this.value)" placeholder="Horário"></div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function addCronogramaRow() {
+            cronogramaData.push({ data: "DD/MM/2026", etapa: "Nova Fase do Processo", horario: "Horário Comercial" });
+            renderCronogramaInputs();
+            updateEdital();
+        }
+
+        function removeCronogramaRow(index) {
+            cronogramaData.splice(index, 1);
+            renderCronogramaInputs();
+            updateEdital();
+        }
+
+        function updateCronogramaData(index, field, value) {
+            cronogramaData[index][field] = value;
+            updateEdital();
+        }
+
+        /* ATUALIZAÇÃO DO EDITAL COM REORGANIZAÇÃO NUMÉRICA AUTOMÁTICA */
+        function updateEdital() {
+            // 1. Dados Básicos
+            const nivel = document.getElementById('input_nivel_curso').value;
+            const nomePPG = document.getElementById('input_ppg').value;
+
+            document.getElementById('var_header_ppg_completo').innerText = `Programa de Pós-Graduação em ${nomePPG}`;
+            document.getElementById('var_header_ppg_titulo').innerText = `PROGRAMA DE PÓS-GRADUAÇÃO DO ${nivel.toUpperCase()} EM ${nomePPG.toUpperCase()}`;
+            document.getElementById('var_ppg_p1').innerText = `Programa de Pós-Graduação em ${nomePPG}`;
+            document.getElementById('var_ppg_p28').innerText = `Programa de Pós-Graduação em ${nomePPG}`;
+            document.getElementById('var_ppg_p3').innerText = `Programa de Pós-Graduação em ${nomePPG}`;
+            document.getElementById('var_ppg_footer').innerText = `Programa de Pós-Graduação em ${nomePPG}`;
+            document.getElementById('var_nivel_p1').innerText = nivel;
+            document.getElementById('var_nivel_p3').innerText = nivel;
+
+            // 2. Vagas Dinâmicas e Reorganização Numérica
+            const showM = document.getElementById('check_vagas_m').checked;
+            const showD = document.getElementById('check_vagas_d').checked;
+            const showExt = document.getElementById('check_vagas_ext').checked;
+            const showExtra = document.getElementById('check_vagas_extra').checked;
+
+            document.getElementById('group_vagas_m').style.display = showM ? 'flex' : 'none';
+            document.getElementById('group_vagas_d').style.display = showD ? 'flex' : 'none';
+            document.getElementById('view_group_vagas_ext').style.display = showExt ? 'block' : 'none';
+            document.getElementById('group_vagas_ext').style.display = showExt ? 'flex' : 'none';
+            document.getElementById('view_group_vagas_extra').style.display = showExtra ? 'block' : 'none';
+            document.getElementById('group_vagas_extra').style.display = showExtra ? 'flex' : 'none';
+
+            // Reorganização do subbloco 2.1 (2.1.1, 2.1.2...)
+            const containerVagas = document.getElementById('container-vagas-dinamicas');
+            containerVagas.innerHTML = '';
+            let subIndex = 1;
+
+            if (showM) {
+                const vagasMTotal = parseInt(document.getElementById('input_vagas_m').value) || 0;
+                const negrosM = parseInt(document.getElementById('input_negros_m').value) || 0;
+                const acM = Math.max(0, vagasMTotal - negrosM);
+                const p = document.createElement('p');
+                p.innerHTML = `&nbsp;&nbsp;&nbsp;&nbsp;2.1.${subIndex} Mestrado: <span class="editable-var">${vagasMTotal}</span> vagas (Ampla Concorrência: <span class="editable-var">${acM}</span>; Ações Afirmativas Negros: <span class="editable-var">${negrosM}</span>)`;
+                containerVagas.appendChild(p);
+                subIndex++;
+            }
+
+            if (showD) {
+                const vagasDTotal = parseInt(document.getElementById('input_vagas_d').value) || 0;
+                const negrosD = parseInt(document.getElementById('input_negros_d').value) || 0;
+                const acD = Math.max(0, vagasDTotal - negrosD);
+                const p = document.createElement('p');
+                p.innerHTML = `&nbsp;&nbsp;&nbsp;&nbsp;2.1.${subIndex} Doutorado: <span class="editable-var">${vagasDTotal}</span> vagas (Ampla Concorrência: <span class="editable-var">${acD}</span>; Ações Afirmativas Negros: <span class="editable-var">${negrosD}</span>)`;
+                containerVagas.appendChild(p);
+                subIndex++;
+            }
+
+            // 3. Denominação da Comissão
+            const tipoComissao = document.getElementById('input_tipo_comissao').value;
+            document.querySelectorAll('.var-comissao').forEach(el => el.innerText = tipoComissao);
+
+            // 4. Renderização Numérica Dinâmica das Etapas (4.2.1, 4.2.2, 4.2.3...)
+            const containerEtapas = document.getElementById('container-etapas-dinamicas');
+            containerEtapas.innerHTML = '';
+            etapasData.forEach((etapa, idx) => {
+                const div = document.createElement('div');
+                div.style.marginBottom = '8px';
+                div.innerHTML = `
+                    <p><strong>4.2.${idx + 1} ${etapa.titulo}:</strong></p>
+                    <p style="padding-left: 15px; margin-top:2px;">${etapa.desc}</p>
+                `;
+                containerEtapas.appendChild(div);
+            });
+
+            // 5. Renderização da Tabela de Cronograma
+            const tableBody = document.getElementById('cronograma-table-body');
+            tableBody.innerHTML = '';
+            cronogramaData.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td><span class="editable-var">${item.data}</span></td><td>${item.etapa}</td><td><span class="editable-var">${item.horario}</span></td>`;
+                tableBody.appendChild(tr);
+            });
+
+            // 6. Mapeamento Geral de Variáveis Diretas
+            const directMap = {
+                'var_instituto': 'input_instituto',
+                'var_instituto_footer': 'input_instituto',
+                'var_num_edital': 'input_num_edital',
+                'var_periodo_letivo': 'input_periodo_letivo',
+                'var_area_concentracao': 'input_area_concentracao',
+                'var_qtd_linhas_extenso': 'input_qtd_linhas_extenso',
+                'var_data_colegiado': 'input_data_colegiado',
+                'var_site_ppg': 'input_site_ppg',
+                'var_site_ppg_cron': 'input_site_ppg',
+                'var_email_ppg': 'input_email_ppg',
+                'var_email_ppg_rec8': 'input_email_ppg',
+                'var_tel_ppg': 'input_tel_ppg',
+                'var_vagas_ext_m': 'input_vagas_ext_m',
+                'var_vagas_ext_d': 'input_vagas_ext_d',
+                'var_indigenas': 'input_indigenas',
+                'var_quilombolas': 'input_quilombolas',
+                'var_pcd': 'input_pcd',
+                'var_extra_nome': 'input_extra_nome',
+                'var_extra_vagas': 'input_extra_vagas',
+                'var_taxa_valor': 'input_taxa_valor',
+                'var_taxa_extenso': 'input_taxa_extenso',
+                'var_nota_minima': 'input_nota_minima',
+                'var_desempate': 'input_desempate',
+                'var_prazo_recurso_extenso': 'input_prazo_recurso_extenso',
+                'var_ref_item_recurso': 'input_ref_item_recurso',
+                'var_ref_item_cron_31': 'input_ref_item_recurso',
+                'var_ref_item_cron_41': 'input_ref_item_recurso',
+                'var_obs_cronograma': 'input_obs_cronograma',
+                'var_texto_remanejamento': 'input_texto_remanejamento',
+                'var_data_emissao': 'input_data_emissao',
+                'var_coordenador': 'input_coordenador'
+            };
+
+            for (let varId in directMap) {
+                let inputElement = document.getElementById(directMap[varId]);
+                if (inputElement && document.getElementById(varId)) {
+                    document.getElementById(varId).innerText = inputElement.value;
+                }
+            }
+        }
+
+        window.onload = function() {
+            renderEtapasInputs();
+            renderCronogramaInputs();
+            updateEdital();
+        };
+    </script>
+</body>
+</html>
